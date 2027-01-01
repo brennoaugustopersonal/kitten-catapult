@@ -1,37 +1,45 @@
-# Kitten Catapult
+# Kitten Catapult 3D
 
-A browser physics game built solo in Brazil. Drag a kitten in the catapult, read the dotted trajectory, collect Chroma Yarn to charge a MEGA power, and bring the towers down on the naughty mice who stole the yarn.
+A Babylon.js 3D browser game built solo in Brazil. Aim in a compact 360-degree meadow, launch powered kittens, collect Chroma Yarn, and bring the mouse towers down.
 
 **▶ Play now:** https://kitten-catapult.pages.dev/
 
-No install — runs instantly in the browser, desktop and mobile.
+No install — runs in the browser, desktop and mobile.
 
-## What's inside
+## Current remake
 
-- **Root (`index.html`) — v6**, the current best build: 9 themed levels, three kittens with special powers (Super Meow, Turbo, Yarn Explosion), the Chroma Yarn mechanic (collect colored yarn to charge a MEGA power), exploding barrels, ice, cuttable ropes, seesaw, a 3-phase King Mouse boss, daily challenge, 2-player pass-and-play, achievements, stars and score.
-- **`v7-stitch-yank/`** — experimental redesign: dye the yarn, stitch the tower with the exact color recipe, then YANK the thread to tear it down.
+- Compact open-world/360-degree arena around the catapult.
+- POV/over-shoulder aiming while dragging, with a dotted ballistic preview.
+- Three kittens: Ginger/Super Meow, Snowy/Turbo and Shadow/Yarn Explosion.
+- Mouse camps, a King Mouse, destructible towers, exploding barrels and collectible Chroma Yarn.
+- Blender-generated GLB characters, catapult, props and environment pieces.
+- Procedural animation, impact particles, camera shake/FOV punch and lightweight WebAudio feedback.
+- Mobile-first rendering: instanced assets, merged static props, no realtime shadow map, flat unlit materials and adaptive resolution targeting 60 FPS.
 
 ## Run locally
 
-Open `index.html` in a browser, or serve the folder:
-
 ```bash
-python3 -m http.server 8000
+npm install
+npm run build
+npm run dev
 # then visit http://localhost:8000
 ```
 
+`dist/bundle.js` is committed so the repository can also be served as a static site.
+
+## Rebuild the GLB assets
+
+Requires Blender 5+ available as `blender`:
+
+```bash
+npm run assets
+```
+
+The generator is `assets/blender/build_assets.py`; exported files are in `assets/export/`.
+
 ## Built with
 
-- [Matter.js](https://brm.io/matter-js/) physics engine (MIT)
+- [Babylon.js](https://www.babylonjs.com/) (Apache-2.0)
+- [Blender](https://www.blender.org/) procedural asset generation
 - Original procedural art and code, AI-assisted for code, art direction and iteration
 - Built solo by an indie developer in Imperatriz, Maranhão, Brazil
-
-## Credits & licenses
-
-- Music: "Happy Adventure" — TinyWorlds (CC0)
-- SFX: Kenney Impact / Interface / Music Jingles / RPG Audio / Emotes (CC0)
-- "Meow" — IgnasD (CC0); "Mouse Imitation" — AntumDeluge (CC0); "Chunky Explosion" — Joth (CC0)
-- Physics: Matter.js (MIT)
-- Fonts: Fredoka / Nunito (SIL Open Font License)
-
-Full credits are also in the game's Settings & Credits screen.

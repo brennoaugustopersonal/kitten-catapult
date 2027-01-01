@@ -1,0 +1,30 @@
+{
+  "name": "kitten-catapult",
+  "version": "1.0.0",
+  "description": "A Babylon.js 3D browser game built solo in Brazil. Aim in a compact 360-degree meadow, launch powered kittens, collect Chroma Yarn, and bring the mouse towers down.",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020 --outfile=dist/bundle.js",
+    "dev": "python3 -m http.server 8000",
+    "check": "npm run build",
+    "assets": "blender -b --python assets/blender/build_assets.py"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brennoaugustopersonal/kitten-catapult.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/brennoaugustopersonal/kitten-catapult/issues"
+  },
+  "homepage": "https://github.com/brennoaugustopersonal/kitten-catapult#readme",
+  "dependencies": {
+    "@babylonjs/core": "^9.40.0",
+    "@babylonjs/loaders": "^9.40.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
