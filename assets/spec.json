@@ -1,0 +1,28 @@
+{
+  "project": "Kitten Catapult Babylon 3D",
+  "units": "meters",
+  "frameRateTarget": 60,
+  "mobileFirst": true,
+  "visualPillars": [
+    "toy-like plush characters with large readable silhouettes",
+    "pastel meadow world with low visual noise",
+    "Chroma magenta/cyan/yellow reserved for power and reward",
+    "impact feedback must explain material, direction and force"
+  ],
+  "camera": {
+    "aimMode": "dragging moves into close over-shoulder/POV aim; releasing follows the kitten briefly",
+    "world": "compact seamless 360-degree arena around the catapult"
+  },
+  "budgets": {
+    "heroTriangles": 5000,
+    "propTriangles": 500,
+    "blockTriangles": 150,
+    "maxRealTimeLights": 2,
+    "dynamicShadows": "none in first mobile pass; blob shadows preferred"
+  },
+  "cats": {
+    "ginger": {"power": "super_meow", "effect": "radial impulse"},
+    "snowy": {"power": "turbo", "effect": "forward impulse"},
+    "shadow": {"power": "yarn_explosion", "effect": "explosive yarn burst"}
+  }
+}
