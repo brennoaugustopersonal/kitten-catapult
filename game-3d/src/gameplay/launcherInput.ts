@@ -67,7 +67,7 @@ export function bindLauncherInput(canvas: HTMLCanvasElement, launcher: Awaited<R
       return;
     }
     if (event.code === 'Space') {
-      if (launcher.phase === 'ready' && event.target instanceof HTMLButtonElement) return;
+      if (document.activeElement?.matches('button, input, select, textarea, [role="button"]')) return;
       event.preventDefault();
       if (!event.repeat && pointer === null) launcher.action();
       return;
