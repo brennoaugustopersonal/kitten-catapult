@@ -55,8 +55,9 @@ export async function createCampLauncher(scene: Scene, assets: ReturnType<typeof
   let selected: KittenId = KITTENS[0].id;
   let kitten = instantiateAnimatedModel(scene, await kittens.get(selected)!, `camp-${selected}`);
   let selectTicket = 0;
+  let pendingSelect: KittenId | undefined;
   let phase: Phase = 'ready';
-  let time = 0, yaw = 0, baseYaw = 0, distance = 32, pull = 0.5;
+  let time = 0, yaw = 0, baseYaw = 0, focusYaw = 0, distance = 32, pull = 0.5;
   let impactAt = Infinity, powerUntil = 0, recoil = false, celebrate = false, celebrateUntil = 0;
   let glanceAt = -Infinity;
   let greetingAt = -Infinity, sparkAt = 0, tensionTicked = false;
@@ -178,6 +179,38 @@ export async function createCampLauncher(scene: Scene, assets: ReturnType<typeof
     events.speak(kitten.anchor, 'MEOW!', 1.0, 'kitten');
   }
 
+  function swapKitten(id: KittenId, asset: Awaited<ReturnType<typeof kittenAsset>>) {
+    shadows(kitten.meshes, false);
+    kitten.dispose();
+    selected = id;
+    kitten = instantiateAnimatedModel(scene, asset, `camp-${id}`);
+    rest();
+    glanceAt = time;
+    greetingAt = time;
+    kitten.anchor.computeWorldMatrix(true);
+    seat.copyFrom(kitten.anchor.getAbsolutePosition()).y += .65;
+    events.tactile('greeting', seat);
+    events.haptic('tick');
+    events.speak(kitten.anchor, id === 'ginger' ? 'Hi!' : id === 'snowy' ? 'Mrrp!' : 'Prrr!', 1.04, 'kitten');
+    outlineInteractive(kitten.meshes, .015);
+    shadows(kitten.meshes, true);
+  }
+  async function select(id: KittenId) {
+    if (phase !== 'ready' || id === selected) return;
+    const ticket = ++selectTicket;
+    const asset = await kittenAsset(id);
+    if (ticket !== selectTicket) return;
+    // Loading can outlive the ready phase: hold the choice and apply it after the
+    // shot lands instead of dropping it (the HUD chip already shows it as selected).
+    if (phase !== 'ready') { pendingSelect = id; return; }
+    swapKitten(id, asset);
+  }
+  function applyPendingSelect() {
+    if (!pendingSelect) return;
+    const id = pendingSelect;
+    pendingSelect = undefined;
+    void select(id);
+  }
   function finishFlight() {
     if (!flight) return;
     flight.unregister();
@@ -192,6 +225,7 @@ export async function createCampLauncher(scene: Scene, assets: ReturnType<typeof
     }
     view.setState('overview');
     events.phase(phase);
+    applyPendingSelect();
   }
 
   return {
@@ -205,28 +239,10 @@ export async function createCampLauncher(scene: Scene, assets: ReturnType<typeof
       if (phase !== 'ready') return;
       distance = outpost.center.length();
       yaw = Math.atan2(outpost.center.x, outpost.center.z);
+      focusYaw = yaw;
       view.focus();
     },
-    async select(id: KittenId) {
-      if (phase !== 'ready' || id === selected) return;
-      const ticket = ++selectTicket;
-      const asset = await kittenAsset(id);
-      if (ticket !== selectTicket || phase !== 'ready') return;
-      shadows(kitten.meshes, false);
-      kitten.dispose();
-      selected = id;
-      kitten = instantiateAnimatedModel(scene, asset, `camp-${id}`);
-      rest();
-      glanceAt = time;
-      greetingAt = time;
-      kitten.anchor.computeWorldMatrix(true);
-      seat.copyFrom(kitten.anchor.getAbsolutePosition()).y += .65;
-      events.tactile('greeting', seat);
-      events.haptic('tick');
-      events.speak(kitten.anchor, id === 'ginger' ? 'Hi!' : id === 'snowy' ? 'Mrrp!' : 'Prrr!', 1.04, 'kitten');
-      outlineInteractive(kitten.meshes, .015);
-      shadows(kitten.meshes, true);
-    },
+    select,
     preload() {
       for (const { id } of KITTENS) void kittenAsset(id).catch(() => kittens.delete(id));
     },
@@ -251,6 +267,7 @@ export async function createCampLauncher(scene: Scene, assets: ReturnType<typeof
       rest();
       view.setState('overview');
       events.phase(phase);
+      applyPendingSelect();
     },
     action() {
       // Never fire blind: the first press only readies the shot; a second one releases it.
@@ -344,7 +361,7 @@ export async function createCampLauncher(scene: Scene, assets: ReturnType<typeof
         kitten.anchor.scaling.set(1 - stretch * .40 + squash * .55,
           1 - stretch * .45 - squash, 1 + stretch + squash * .55);
       }
-      view.update(dt, yaw, seat, velocity, pull, distance);
+      view.update(dt, yaw, seat, velocity, pull, distance, focusYaw);
       return flight?.node.position ?? null;
     },
   };
