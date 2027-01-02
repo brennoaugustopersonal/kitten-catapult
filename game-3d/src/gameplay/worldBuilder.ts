@@ -248,7 +248,6 @@ export async function buildOutposts(scene: Scene, assets: ReturnType<typeof crea
         if (collectible.collected) continue;
         const pos = collectible.model.anchor.position;
         collectible.model.anchor.scaling.setAll(.72 + .047 * Math.sin(windTime * 3.7 + pos.x + pos.z));
-        collectible.model.anchor.setEnabled(Vector3.DistanceSquared(cameraPosition, pos) > 100);
         if (!flight || Vector3.DistanceSquared(flight, pos) > 1.45) continue;
         collectible.collected = true;
         feedback('yarn', pos, 70);
