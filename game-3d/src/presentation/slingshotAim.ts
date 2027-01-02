@@ -8,6 +8,7 @@ import { ShapeCastResult } from '@babylonjs/core/Physics/shapeCastResult.js';
 import { PhysicsShapeSphere } from '@babylonjs/core/Physics/v2/physicsShape.js';
 import type { HavokPlugin } from '@babylonjs/core/Physics/v2/Plugins/havokPlugin.js';
 import type { Scene } from '@babylonjs/core/scene.js';
+import '@babylonjs/core/Meshes/thinInstanceMesh.js';
 import type { buildOpenWorld } from './openWorld';
 
 export function createSlingshotAim(scene: Scene, camp: Awaited<ReturnType<typeof buildOpenWorld>>) {
@@ -18,13 +19,19 @@ export function createSlingshotAim(scene: Scene, camp: Awaited<ReturnType<typeof
   const rubber = new StandardMaterial('elastic-rubber', scene);
   rubber.diffuseColor = Color3.FromHexString('#C26B86');
   rubber.freeze();
-  const dots = Array.from({ length: 24 }, (_, i) => {
-    const dot = CreateSphere(`trajectory-dot-${i}`, { diameter: 0.13, segments: 4 }, scene);
-    dot.material = glow;
-    dot.isPickable = false;
-    dot.setEnabled(false);
-    return dot;
-  });
+  // One mesh + thin instances: the whole dotted line costs a single draw call.
+  const DOTS = 24;
+  const dotMesh = CreateSphere('trajectory-dots', { diameter: 0.13, segments: 4 }, scene);
+  dotMesh.material = glow;
+  dotMesh.isPickable = false;
+  dotMesh.alwaysSelectAsActiveMesh = true;
+  dotMesh.setEnabled(false);
+  const dotMatrices = new Float32Array(DOTS * 16);
+  for (let i = 0; i < DOTS; i++) {
+    const o = i * 16;
+    dotMatrices[o] = dotMatrices[o + 5] = dotMatrices[o + 10] = dotMatrices[o + 15] = 1;
+  }
+  dotMesh.thinInstanceSetBuffer('matrix', dotMatrices, 16, false);
   const sockets = camp.anchor.getChildTransformNodes(false);
   const bands = ['socket_band_left', 'socket_band_right'].map((name, i) => {
     const socket = sockets.find((node) => node.name === name);
@@ -95,13 +102,13 @@ export function createSlingshotAim(scene: Scene, camp: Awaited<ReturnType<typeof
   }
   let enabled = false;
   return {
-    get count() { return dots.length; },
+    get count() { return DOTS; },
     get hasReticle() { return reticle.isEnabled(); },
     get contact() { return reticle.isEnabled() ? hit.hitPoint : null; },
     update(visible: boolean, start: Vector3, velocity: Vector3, seat: Vector3, pull: number, radius: number) {
       if (visible !== enabled) {
         enabled = visible;
-        for (const dot of dots) dot.setEnabled(visible);
+        dotMesh.setEnabled(visible);
         for (const { band } of bands) band.setEnabled(visible);
         if (!visible) { reticle.setEnabled(false); castAt = -Infinity; }
       }
@@ -117,11 +124,15 @@ export function createSlingshotAim(scene: Scene, camp: Awaited<ReturnType<typeof
       }
       reticle.setEnabled(found);
       reticle.scaling.setAll(reduced.matches ? 1 : 1 + Math.sin(now * .008) * .1);
-      for (let i = 0; i < dots.length; i++) {
-        const dot = dots[i];
-        const t = Math.min(.13, landingTime * .22) + Math.max(0, landingTime - .18) * i / dots.length;
-        at(start, velocity, t, dot.position);
+      for (let i = 0; i < DOTS; i++) {
+        const t = Math.min(.13, landingTime * .22) + Math.max(0, landingTime - .18) * i / DOTS;
+        at(start, velocity, t, endpoint);
+        const o = i * 16;
+        dotMatrices[o + 12] = endpoint.x;
+        dotMatrices[o + 13] = endpoint.y;
+        dotMatrices[o + 14] = endpoint.z;
       }
+      dotMesh.thinInstanceBufferUpdated('matrix');
       for (const { band, socket } of bands) {
         socket.computeWorldMatrix(true);
         const fork = socket.getAbsolutePosition();

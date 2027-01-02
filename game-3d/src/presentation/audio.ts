@@ -62,6 +62,14 @@ export function createAudio() {
       return bytes && context.decodeAudioData(bytes);
     };
     void decode('sfx').then((buffer) => { effects = buffer; flush(); }).catch(() => {});
+  }
+  // Music is heavy (~735 KB): only fetch/decode after the first user gesture unlocks audio.
+  function primeMusic() {
+    if (!context) return;
+    const decode = async (name: typeof MOODS[number]) => {
+      const bytes = await fetchTrack(name);
+      return bytes && context.decodeAudioData(bytes);
+    };
     MOODS.forEach((name, index) => {
       void decode(name).then((buffer) => { tracks[index].buffer = buffer; mix(); }).catch(() => {});
     });
@@ -131,9 +139,14 @@ export function createAudio() {
     });
   }
 
+  let musicPrimed = false;
   function unlock(event: Event) {
     if (!event.isTrusted || !context || (unlocked && context.state === 'running')) return;
     if (navigator.userActivation?.hasBeenActive === false) return;
+    if (!musicPrimed) {
+      musicPrimed = true;
+      primeMusic();
+    }
     const resume = context.resume();
     if (!priming) {
       priming = true;

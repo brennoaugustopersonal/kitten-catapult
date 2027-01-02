@@ -51,6 +51,11 @@ async function boot(renderCanvas: HTMLCanvasElement, root: HTMLElement, feedback
         else shadow.removeShadowCaster(mesh, false);
       }
     };
+    // Small props (battlements, trims) read as texture at distance: skip their shadow passes.
+    const significant = (meshes: AbstractMesh[]) => meshes.filter((mesh) => {
+      const box = mesh.getBoundingInfo().boundingBox;
+      return Math.max(box.maximum.x - box.minimum.x, box.maximum.y - box.minimum.y, box.maximum.z - box.minimum.z) >= 1.0;
+    });
 
     const effects = createVfx(scene, feedbackLayer);
     const emotes = createComicEmotes(scene, feedbackLayer);
@@ -113,7 +118,7 @@ async function boot(renderCanvas: HTMLCanvasElement, root: HTMLElement, feedback
       const all = world.remaining.every((count) => count === 0);
       const next = nextPost();
       const completed = next !== undefined ? focused : cleared;
-      hud.progress(all ? 'Vale dos Novelos salvo!' : completed === undefined ? '' : `Posto limpo! ${OUTPOSTS[completed].name}`, next, all);
+      hud.progress(all ? 'Yarnball Valley saved!' : completed === undefined ? '' : `Outpost cleared! ${OUTPOSTS[completed].name}`, next, all);
     }
     onMouseDefeat = (index) => {
       const remaining = world.remaining[index];
@@ -126,12 +131,12 @@ async function boot(renderCanvas: HTMLCanvasElement, root: HTMLElement, feedback
     };
     function focus(index: number) {
       if (index !== focused && nextPost() !== undefined) tutorial.advance();
-      shadows(world.groups[focused], false);
+      shadows(significant(world.groups[focused]), false);
       focused = index;
-      shadows(world.groups[index], true);
+      shadows(significant(world.groups[index]), true);
       launcher.focus(OUTPOSTS[index]);
       audio.focus(index);
-      hud.setStatus(`Posto ${index + 1} · ${OUTPOSTS[index].name}`);
+      hud.setStatus(`Outpost ${index + 1} · ${OUTPOSTS[index].name}`);
       hud.focus(index);
       showProgress();
     }
@@ -145,6 +150,7 @@ async function boot(renderCanvas: HTMLCanvasElement, root: HTMLElement, feedback
       select: hud.selectShortcut, reset, keyboardAim: hud.keyboardAim, touchPull: hud.touchPull,
     });
     tutorial.start();
+    window.setTimeout(() => launcher.preload(), 1400);
 
     const instrumentation = new SceneInstrumentation(scene);
     let statsAt = 0;
@@ -180,5 +186,5 @@ async function boot(renderCanvas: HTMLCanvasElement, root: HTMLElement, feedback
 
 void boot(canvas, game, effectsLayer).catch((error: unknown) => {
   console.error(error);
-  hud.setStatus('Não foi possível iniciar a cena 3D.');
+  hud.setStatus('The 3D scene could not start.');
 });

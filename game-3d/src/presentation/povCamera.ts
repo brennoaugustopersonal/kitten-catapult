@@ -46,7 +46,7 @@ export function createPovCamera(scene: Scene) {
       impactYaw = yaw;
       shake = Math.max(shake, Math.min(.78, Math.max(0, (impulse - 4) * .038)));
     },
-    update(dt: number, yaw: number, kitten: Vector3, velocity: Vector3, pull: number) {
+    update(dt: number, yaw: number, kitten: Vector3, velocity: Vector3, pull: number, distance = 32, focusYaw = yaw) {
       const framing = Math.max(0, Math.min(1, (engine.getAspectRatio(camera) - .66) / 1.05));
       const motion = reduced.matches ? 0 : 1;
       let fov = .82 - framing * .065, response = state === 'overview' ? 12 : 10;
@@ -74,10 +74,17 @@ export function createPovCamera(scene: Scene) {
         response = 13;
       } else {
         const breath = motion * Math.sin(time * 1.45);
-        const back = 15.5 - framing * 2.1 + breath * .23;
-        const angle = yaw + orbit;
-        position.set(-back * Math.sin(angle), 6.7 - framing * .65 + breath * .13, -back * Math.cos(angle));
-        target.set(0, 3.45 + breath * .08, 0);
+        // Frame the focused outpost, not just the camp: sit further back and look
+        // at a point halfway to the target so both fit in every orientation. In the true
+        // overview use the focus yaw — the live aim yaw may still point along the last
+        // off-axis shot. Free-camera aim/flight must keep following the live yaw, or the
+        // landing marker drifts off-screen while adjusting a shot.
+        const baseYaw = state === 'overview' ? focusYaw : yaw;
+        const fx = Math.sin(baseYaw), fz = Math.cos(baseYaw);
+        const back = 15.5 - framing * 2.1 + distance * .34 + breath * .23;
+        const angle = baseYaw + orbit;
+        position.set(-back * Math.sin(angle), 7.6 - framing * .65 + breath * .13, -back * Math.cos(angle));
+        target.set(fx * distance * .55, 3.55 + breath * .08, fz * distance * .55);
       }
       spring(camera.position, positionSpeed, position, response, dt, delta);
       spring(look, lookSpeed, target, response + 1, dt, delta);

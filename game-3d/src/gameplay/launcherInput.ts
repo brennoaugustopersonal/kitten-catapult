@@ -55,7 +55,12 @@ export function bindLauncherInput(canvas: HTMLCanvasElement, launcher: Awaited<R
   canvas.addEventListener('pointercancel', cancel);
   canvas.addEventListener('lostpointercapture', () => { if (pointer !== null) cancel(); });
   window.addEventListener('blur', cancel);
+  // Track interaction modality ourselves: Chrome applies :focus-visible retroactively
+  // once any key is pressed, so it can't tell a mouse-clicked button from tab navigation.
+  let keyboardNav = false;
+  window.addEventListener('pointerdown', () => { keyboardNav = false; }, { capture: true, passive: true });
   window.addEventListener('keydown', (event) => {
+    if (event.code === 'Tab') { keyboardNav = true; return; }
     if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing ||
       (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.matches('input, textarea, select')))) return;
     if (/^Digit[1-3]$/.test(event.code) || /^Numpad[1-3]$/.test(event.code)) {
@@ -67,7 +72,17 @@ export function bindLauncherInput(canvas: HTMLCanvasElement, launcher: Awaited<R
       return;
     }
     if (event.code === 'Space') {
-      if (document.activeElement?.matches('button, input, select, textarea, [role="button"]')) return;
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement) {
+        if (focused.matches('input, select, textarea')) return;
+        // Keyboard navigation keeps its controls: a tab-focused button activates
+        // normally. A button that merely kept focus after a mouse click must not
+        // swallow Space — it belongs to the slingshot.
+        if (focused.matches('button, [role="button"]')) {
+          if (keyboardNav) return;
+          focused.blur();
+        }
+      }
       event.preventDefault();
       if (!event.repeat && pointer === null) launcher.action();
       return;

@@ -13,9 +13,11 @@ import type { WorldFeedback } from './worldBuilder';
 
 const MICE = {
   scoutMouse: { radius: 0.32, halfHeight: 0.54, mass: 1.7, hp: 1, threshold: 2.6, score: 150 },
-  guardMouse: { radius: 0.38, halfHeight: 0.60, mass: 2.6, hp: 2, threshold: 4.1, score: 275 },
-  kingMouse: { radius: 0.46, halfHeight: 0.75, mass: 5.2, hp: 5, threshold: 6.0, score: 900 },
+  guardMouse: { radius: 0.38, halfHeight: 0.60, mass: 2.6, hp: 2, threshold: 3.7, score: 275 },
+  kingMouse: { radius: 0.46, halfHeight: 0.75, mass: 5.2, hp: 4, threshold: 5.2, score: 900 },
 } as const;
+// A clean, powerful direct hit counts double: well-made shots clear Glass and the Rat King in 4 shots.
+const SOLID_HIT = 2.1;
 
 export function createMouseController(scene: Scene, asset: AssetContainer, type: MouseId, name: string, base: Vector3, home: Vector3,
   yaw: number, order: number, impacts: ImpactSystem, staging: ReturnType<ImpactSystem['stage']>, feedback: WorldFeedback,
@@ -85,7 +87,7 @@ export function createMouseController(scene: Scene, asset: AssetContainer, type:
     tumble.z = (order % 2 ? -1 : 1) * 3.4;
     reboundFloor = Math.min(.18, anchor.position.y);
     play('defeat', 1.19);
-    speak(anchor, outOfBounds ? 'FORA!' : order % 2 ? '💫' : 'X_X', king ? 1.85 : 1.15, 'dizzy');
+    speak(anchor, outOfBounds ? 'OUT!' : order % 2 ? '💫' : 'X_X', king ? 1.85 : 1.15, 'dizzy');
     unregister();
     collider.dispose();
     feedback('mouse', anchor.position, stats.score);
@@ -94,7 +96,7 @@ export function createMouseController(scene: Scene, asset: AssetContainer, type:
   const unregister = impacts.register(hitbox.body, (impulse) => {
     if (!hp || impulse < stats.threshold || pose === 'hit') return;
     if (king) onHeavyImpact();
-    hp -= 1;
+    hp -= impulse >= stats.threshold * SOLID_HIT ? 2 : 1;
     if (hp <= 0) {
       defeat();
     } else {
