@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23d99042' d='M4 15V4l9 6h6l9-6v12a12 12 0 0 1-24 0'/%3E%3Cpath stroke='%23543138' stroke-width='2' stroke-linecap='round' d='M11 17h1m8 0h1m-6 5h2'/%3E%3C/svg%3E">
+    <title>Vale dos Novelos · Kitten Catapult 3D</title>
+  </head>
+  <body>
+    <main id="game">
+      <canvas id="renderCanvas" aria-label="Vale dos Novelos em 3D" tabindex="0"></canvas>
+      <div id="world-effects" aria-hidden="true"></div>
+      <header id="hud" aria-label="Vale dos Novelos">
+        <p id="hud-status" role="status">Carregando cena…</p>
+        <div id="hud-totals" hidden>
+          <span class="score-icon" aria-hidden="true">★</span>
+          <span><strong id="hud-score">0</strong> <span class="score-unit">pts</span></span>
+          <span class="yarn-total"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.7"/><path d="m3.4 4 6.4 6.3M5.7 2.6l5.1 5.2M2.6 6.5l5.1 5.1m2.7-1.5c.1 2.5 1.7 3.2 3.4 2.3"/></svg><strong id="hud-yarn">0</strong><span class="sr-only"> novelos</span></span>
+        </div>
+        <div id="view-controls" hidden>
+          <button id="pov-button" type="button" aria-label="Câmera POV" title="Câmera POV" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3"/></svg>
+          </button>
+          <button id="music-button" type="button" aria-label="Silenciar música" title="Silenciar música" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17V6l9-2v11M10 10l9-2"/><ellipse cx="7" cy="17" rx="3" ry="2"/><ellipse cx="16" cy="15" rx="3" ry="2"/><path class="speaker-slash" d="m4 4 16 16"/></svg>
+          </button>
+          <button id="mute-button" type="button" aria-label="Silenciar efeitos" title="Silenciar efeitos" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="speaker-waves" d="M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/><path class="speaker-slash" d="m4 4 16 16"/></svg>
+          </button>
+          <button id="reset-button" type="button" aria-label="Reiniciar" aria-keyshortcuts="R" title="Reiniciar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg>
+          </button>
+          <button id="tutorial-button" type="button" aria-label="Rever instruções" title="Rever instruções">?</button>
+        </div>
+        <nav id="outpost-buttons" aria-label="Escolher posto" hidden></nav>
+      </header>
+      <div id="progress-banner">
+        <output id="celebration" role="status" hidden></output>
+        <button id="progress-button" type="button" hidden></button>
+      </div>
+      <div id="pull-guide" aria-hidden="true"><span id="pull-guide-text"></span></div>
+      <div id="touch-anchor" aria-hidden="true" hidden></div>
+      <section id="camp-controls" aria-label="Controles do acampamento" hidden>
+        <button id="launch-button" type="button" hidden>Ativar poder!</button>
+        <p id="camp-help" aria-live="polite">Puxe para mirar em POV</p>
+        <span id="power-guide" hidden></span>
+        <div id="chroma" role="meter" aria-label="Chroma Yarn MEGA" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="chroma-label">Chroma Yarn <strong>MEGA</strong></span><span id="chroma-guide" hidden>Pegue um novelo → MEGA!</span><span id="chroma-value">0%</span>
+        </div>
+        <div id="kitten-selection" role="group" aria-label="Escolher gatinho"></div>
+      </section>
+      <aside id="desktop-keys" aria-label="Atalhos do teclado">
+        <span><kbd>W A S D</kbd> ou <kbd>↑ ← ↓ →</kbd> Mirar</span>
+        <span><kbd>Espaço</kbd> Lançar / poder</span>
+        <span><kbd>R</kbd> Reiniciar</span>
+      </aside>
+      <template id="kitten-chip">
+        <button class="kitten-chip" type="button">
+          <svg viewBox="0 0 32 32" aria-hidden="true" class="kitten-face">
+            <path class="fur" d="M3 18V6q0-2 2-1l7 5h8l7-5q2-1 2 1v12c0 7-5 11-13 11S3 25 3 18Z"/>
+            <path class="ears" d="M6 8l5 4-5 2zm20 0-5 4 5 2z"/>
+            <path class="cheeks" d="M7 22c2-4 6-2 9 0 3-2 7-4 9 0-2 6-16 6-18 0z"/>
+            <path class="stripe" d="M14 11h4l-2 5z"/>
+            <circle cx="11" cy="18" r="1.5"/><circle cx="21" cy="18" r="1.5"/>
+            <path d="M14 21h4l-2 2z"/>
+          </svg>
+          <span><strong></strong><small></small></span>
+          <kbd aria-hidden="true"></kbd>
+        </button>
+      </template>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
