@@ -31,8 +31,8 @@ export function createTutorial(root: HTMLElement) {
   let started = false, finishedShot = learned.pull, powerAvailable = false, collected = false;
 
   function setCopy() {
-    pullText.textContent = touch.matches ? 'Puxe aqui' : 'Arraste ou WASD';
-    powerHint.textContent = touch.matches ? 'Toque no ar!' : 'Clique ou Espaço!';
+    pullText.textContent = touch.matches ? 'Pull here' : 'Drag or WASD';
+    powerHint.textContent = touch.matches ? 'Tap mid-air!' : 'Click or Space!';
   }
   setCopy();
   touch.addEventListener('change', setCopy);

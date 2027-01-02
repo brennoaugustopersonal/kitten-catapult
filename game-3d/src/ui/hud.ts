@@ -56,7 +56,7 @@ export function createHud(root: HTMLElement, status: HTMLElement) {
   return {
     setStatus(message: string) { status.textContent = message; },
     totals(score: number, collectibles: number) {
-      points.textContent = score.toLocaleString('pt-BR');
+      points.textContent = score.toLocaleString('en-US');
       yarn.textContent = String(collectibles);
       if (score > lastScore) pop(totals, .07);
       lastScore = score;
@@ -72,7 +72,7 @@ export function createHud(root: HTMLElement, status: HTMLElement) {
         icon.setAttribute('aria-hidden', 'true');
         button.title = spot.name;
         count.textContent = String(remaining[index]);
-        button.setAttribute('aria-label', `${spot.name}: ${remaining[index]} ratos`);
+        button.setAttribute('aria-label', `${spot.name}: ${remaining[index]} mice`);
         button.append(icon, spot.shortName, count);
         button.setAttribute('aria-pressed', String(index === 0));
         button.addEventListener('click', () => actions.focus(index));
@@ -87,7 +87,7 @@ export function createHud(root: HTMLElement, status: HTMLElement) {
         chip.setAttribute('aria-keyshortcuts', String(index + 1));
         chip.querySelector('kbd')!.textContent = String(index + 1);
         chip.querySelector('strong')!.textContent = name;
-        chip.querySelector('small')!.textContent = id === 'shadow' ? 'Explosão de Lã' : POWER_NAMES[id];
+        chip.querySelector('small')!.textContent = POWER_NAMES[id];
         chip.addEventListener('click', () => {
           for (const entry of kittenChips) entry.setAttribute('aria-pressed', String(entry === chip));
           actions.select(id);
@@ -104,17 +104,17 @@ export function createHud(root: HTMLElement, status: HTMLElement) {
       pov.addEventListener('click', () => {
         const enabled = actions.togglePov();
         pov.setAttribute('aria-pressed', String(enabled));
-        pov.title = enabled ? 'Câmera POV' : 'Câmera Livre';
+        pov.title = enabled ? 'POV camera' : 'Free camera';
         pov.setAttribute('aria-label', pov.title);
       });
       for (const [selector, label, toggle] of [
-        ['#music-button', 'música', actions.toggleMusic], ['#mute-button', 'efeitos', actions.toggleSfx],
+        ['#music-button', 'music', actions.toggleMusic], ['#mute-button', 'effects', actions.toggleSfx],
       ] as const) {
         const button = root.querySelector<HTMLButtonElement>(selector)!;
         button.addEventListener('click', () => {
           const muted = toggle();
           button.setAttribute('aria-pressed', String(muted));
-          button.title = `${muted ? 'Ativar' : 'Silenciar'} ${label}`;
+          button.title = `${muted ? 'Unmute' : 'Mute'} ${label}`;
           button.setAttribute('aria-label', button.title);
         });
       }
@@ -125,11 +125,11 @@ export function createHud(root: HTMLElement, status: HTMLElement) {
         if (button) pop(button, .08);
       });
       controls.hidden = totals.hidden = settings.hidden = outposts.hidden = false;
-      if (touchHint.matches) tip.textContent = 'Puxe na parte de baixo para mirar';
+      if (touchHint.matches) tip.textContent = 'Pull at the bottom to aim';
       status.classList.add('sr-only');
     },
     selectShortcut(index: number) { kittenChips[index]?.click(); },
-    keyboardAim() { tip.textContent = 'Espaço para lançar'; },
+    keyboardAim() { tip.textContent = 'Space again to launch'; },
     touchPull(anchor?: { x: number; y: number; pull: number }) {
       anchorRing.hidden = !anchor;
       if (!anchor) return;
@@ -141,7 +141,7 @@ export function createHud(root: HTMLElement, status: HTMLElement) {
       counts[index].textContent = count === 0 ? '✓' : String(count);
       buttons[index].classList.toggle('cleared', count === 0);
       const name = buttons[index].title;
-      buttons[index].setAttribute('aria-label', `${name}: ${count === 0 ? 'posto limpo' : count === 1 ? '1 rato' : `${count} ratos`}`);
+      buttons[index].setAttribute('aria-label', `${name}: ${count === 0 ? 'outpost cleared' : count === 1 ? '1 mouse' : `${count} mice`}`);
     },
     charge(value: boolean) {
       const justCharged = value && !charged;
@@ -149,7 +149,7 @@ export function createHud(root: HTMLElement, status: HTMLElement) {
       meter.textContent = charged ? '100%' : '0%';
       chroma.setAttribute('aria-valuenow', charged ? '100' : '0');
       chroma.classList.toggle('charged', charged);
-      launch.textContent = charged ? 'MEGA!' : 'Ativar poder!';
+      launch.textContent = charged ? 'MEGA!' : 'Activate power!';
       launch.classList.toggle('charged', charged);
       if (justCharged) pop(chroma, .065);
     },
@@ -161,31 +161,31 @@ export function createHud(root: HTMLElement, status: HTMLElement) {
       nextPost = next;
       campaignWon = all;
       for (const [i, button] of buttons.entries()) button.classList.toggle('next-post', i === next);
-      progress.textContent = all ? 'Jogar novamente' : next !== undefined ? `Próximo posto: ${buttons[next].title} →` : '';
+      progress.textContent = all ? 'Play again' : next !== undefined ? `Next outpost: ${buttons[next].title} →` : '';
       progress.hidden = !all && (next === undefined || phase === 'aim');
       celebration.textContent = message;
       celebration.hidden = !message;
       if (message && !all && next === undefined) celebrationTimer = window.setTimeout(() => { celebration.hidden = true; }, 2350);
     },
     showPower(id: KittenId, mega: boolean) {
-      tip.textContent = `${mega ? 'MEGA · ' : ''}${id === 'shadow' ? 'Explosão de Lã' : POWER_NAMES[id]}!`;
+      tip.textContent = `${mega ? 'MEGA · ' : ''}${POWER_NAMES[id]}!`;
       launch.hidden = true;
     },
     impact() {
-      if (!launch.hidden) tip.textContent = 'Impacto!';
+      if (!launch.hidden) tip.textContent = 'Impact!';
       launch.hidden = true;
     },
-    offerReplay() { tip.textContent = touchHint.matches ? 'Toque para preparar o próximo' : 'Clique ou pressione espaço para continuar'; },
+    offerReplay() { tip.textContent = touchHint.matches ? 'Tap to prepare the next one' : 'Click or press Space to continue'; },
     phase(next: typeof phase) {
       phase = next;
       progress.hidden = !campaignWon && (nextPost === undefined || phase === 'aim');
       launch.hidden = phase !== 'flying';
-      launch.textContent = charged ? 'MEGA!' : 'Ativar poder!';
+      launch.textContent = charged ? 'MEGA!' : 'Activate power!';
       for (const chip of kittenChips) chip.disabled = phase !== 'ready';
       for (const button of buttons) button.disabled = phase !== 'ready';
-      tip.textContent = phase === 'aim' ? 'Solte para lançar'
-        : phase === 'flying' ? 'Toque no ar para ativar'
-          : touchHint.matches ? 'Puxe na parte de baixo para mirar' : 'Puxe para mirar em POV';
+      tip.textContent = phase === 'aim' ? 'Release to launch'
+        : phase === 'flying' ? 'Tap mid-air to activate'
+          : touchHint.matches ? 'Pull at the bottom to aim' : 'Pull to aim in POV';
     },
   };
 }

@@ -1,10 +1,10 @@
 import { Vector3 } from '@babylonjs/core/Maths/math.vector.js';
 
 export const OUTPOSTS = [
-  { id: 'wood', name: 'Pradaria de Madeira', shortName: 'Madeira', color: '#C38754', center: new Vector3(0, 0, 32) },
-  { id: 'glass', name: 'Jardim de Vidro', shortName: 'Vidro', color: '#5EA8AB', center: new Vector3(31, 0, 0) },
-  { id: 'ice', name: 'Pátio de Gelo', shortName: 'Gelo', color: '#788CC9', center: new Vector3(0, 0, -33) },
-  { id: 'king', name: 'Cidadela do Rei Rato', shortName: 'Rei Rato', color: '#926993', center: new Vector3(-34, 0, 0) },
+  { id: 'wood', name: 'Wooden Meadow', shortName: 'Wood', color: '#C38754', center: new Vector3(0, 0, 32) },
+  { id: 'glass', name: 'Glass Garden', shortName: 'Glass', color: '#5EA8AB', center: new Vector3(31, 0, 0) },
+  { id: 'ice', name: 'Ice Yard', shortName: 'Ice', color: '#788CC9', center: new Vector3(0, 0, -33) },
+  { id: 'king', name: 'Rat King Citadel', shortName: 'Rat King', color: '#926993', center: new Vector3(-34, 0, 0) },
 ] as const;
 
 export type Outpost = typeof OUTPOSTS[number];

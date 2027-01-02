@@ -38,7 +38,11 @@ const MICE: Record<typeof OUTPOSTS[number]['id'], Mouse[]> = {
 };
 
 const FLOOR = 0.18;
-const YARN_ARC = [[0.30, 5.55], [0.49, 5.85], [0.68, 4.92]] as const;
+// fraction along camp→outpost, height, lateral offset perpendicular to the firing line.
+// Kept off the exact sightline so balls never block the aim, and past the camera ring.
+const YARN_ARC = [[0.46, 6.35, -2.05], [0.66, 6.9, 2.2], [0.86, 5.7, -1.75]] as const;
+const YARN_SCALE = 0.46;
+const YARN_CAMERA_HIDE = 3.2 ** 2;
 
 function paint(scene: Scene, name: string, color: string) {
   const m = new StandardMaterial(name, scene);
@@ -80,8 +84,12 @@ function addPennant(scene: Scene, parent: Mesh, depth: number, height: number, c
     pin.position.set(-.43, -.20, 0);
     pin.material = parent.material;
   }
-  return (time: number) => {
+  return (time: number, camera?: Vector3, nearSquared = Infinity) => {
     if (flag.isDisposed()) return;
+    if (camera) {
+      flag.computeWorldMatrix(true);
+      if (Vector3.DistanceSquared(flag.getAbsolutePosition(), camera) > nearSquared) return;
+    }
     for (let i = 0; i < points.length; i += 3) {
       points[i + 2] = Math.sin(time * 3.8 + points[i] * 3 + points[i + 1] * 2 + depth) * points[i + 1] * .16;
     }
@@ -118,7 +126,7 @@ export async function buildOutposts(scene: Scene, assets: ReturnType<typeof crea
   const outlineLods: ((camera: Vector3) => void)[] = [];
   const yarn: { model: ReturnType<typeof instantiateAnimatedModel>; collected: boolean }[] = [];
   const remaining = OUTPOSTS.map((outpost) => MICE[outpost.id].length);
-  const pennants: ((time: number) => void)[] = [];
+  const pennants: ((time: number, camera?: Vector3, nearSquared?: number) => void)[] = [];
   const flashes = new Set<() => boolean>();
   const flash = paint(scene, 'block impact flash', '#FFFFFF');
   flash.emissiveColor.set(1, 1, 1);
@@ -224,11 +232,14 @@ export async function buildOutposts(scene: Scene, assets: ReturnType<typeof crea
       meshes.push(...mouse.meshes);
     }
 
-    for (const [index, [fraction, y]] of YARN_ARC.entries()) {
+    const firing = outpost.center.clone().normalize();
+    const sideways = new Vector3(firing.z, 0, -firing.x);
+    for (const [index, [fraction, y, lateral]] of YARN_ARC.entries()) {
       const model = instantiateAnimatedModel(scene, yarnAsset, `${outpost.id}-chroma-${index}`);
       outlineLods.push(outlineAtDistance(model.anchor, model.meshes, .010, 31));
-      model.anchor.position.copyFrom(outpost.center).scaleInPlace(fraction).y = y;
-      model.anchor.scaling.setAll(0.72);
+      model.anchor.position.copyFrom(outpost.center).scaleInPlace(fraction)
+        .addInPlace(sideways.scale(lateral)).y = y;
+      model.anchor.scaling.setAll(YARN_SCALE);
       model.anchor.rotation.y = index * 0.73;
       model.animation.play('idle', true);
       yarn.push({ model, collected: false });
@@ -241,13 +252,17 @@ export async function buildOutposts(scene: Scene, assets: ReturnType<typeof crea
     update(dt: number, flight: Vector3 | null, cameraPosition: Vector3, contact: Vector3 | null) {
       windTime += dt;
       for (const done of flashes) if (done()) flashes.delete(done);
-      for (const flutter of pennants) flutter(windTime);
+      // Flag cloth only animates where the camera can appreciate it.
+      const flutterNear = 42 ** 2;
+      for (const flutter of pennants) flutter(windTime, cameraPosition, flutterNear);
       for (const mouse of mice) mouse.update(dt, flight, contact);
       for (const updateOutline of outlineLods) updateOutline(cameraPosition);
       for (const collectible of yarn) {
         if (collectible.collected) continue;
         const pos = collectible.model.anchor.position;
-        collectible.model.anchor.scaling.setAll(.72 + .047 * Math.sin(windTime * 3.7 + pos.x + pos.z));
+        collectible.model.anchor.scaling.setAll(YARN_SCALE * (1 + .065 * Math.sin(windTime * 3.7 + pos.x + pos.z)));
+        // Never let a ball turn into a pink wall: hide it while the camera is inside/near it.
+        collectible.model.anchor.setEnabled(Vector3.DistanceSquared(pos, cameraPosition) > YARN_CAMERA_HIDE);
         if (!flight || Vector3.DistanceSquared(flight, pos) > 1.45) continue;
         collectible.collected = true;
         feedback('yarn', pos, 70);
