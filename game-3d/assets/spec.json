@@ -1,0 +1,87 @@
+{
+  "format": "glTF 2.0 (.glb)",
+  "exportDirectory": "public/assets/export",
+  "units": "meters",
+  "blenderForwardAxis": "-Y",
+  "exportUpAxis": "+Y",
+  "fps": 30,
+  "maxBoneInfluences": 4,
+  "reservedChromaPalette": { "magenta": "#FA37AF", "cyan": "#23DEF4", "yellow": "#FFE234" },
+  "assets": {
+    "ginger": {
+      "name": "Ginger", "file": "kitten_ginger.glb", "root": "kitten_ginger", "power": "Super Meow",
+      "budget": { "minTriangles": 800, "maxTriangles": 3000 },
+      "animatedScaleRange": [0.71, 1.25],
+      "bones": ["root", "body", "head", "ear_l", "ear_r", "tail_1", "tail_2", "paw_fl", "paw_fr", "paw_bl", "paw_br"],
+      "clips": ["idle", "aim", "stretch_pull", "launch", "fly", "power_burst", "hit", "celebrate"],
+      "palette": { "fur": "#F19A48", "markings": "#B95437", "muzzle": "#FFF2D9", "accent": "#397E79", "eyes": "#584536" },
+      "pivot": "Ground contact at rest", "sockets": ["socket_muzzle"], "collider": "sphere"
+    },
+    "snowy": {
+      "name": "Snowy", "file": "kitten_snowy.glb", "root": "kitten_snowy", "power": "Turbo",
+      "budget": { "minTriangles": 800, "maxTriangles": 2500 },
+      "animatedScaleRange": [0.71, 1.35],
+      "bones": ["root", "body", "head", "ear_l", "ear_r", "tail_1", "tail_2", "paw_fl", "paw_fr", "paw_bl", "paw_br", "scarf_1", "scarf_2"],
+      "clips": ["idle", "aim", "stretch_pull", "launch", "fly", "power_burst", "hit", "celebrate"],
+      "palette": { "fur": "#F4F7FC", "markings": "#BCD9EE", "muzzle": "#FFF9F3", "accent": "#62C4D4", "eyes": "#324A71" },
+      "pivot": "Ground contact at rest", "sockets": ["socket_muzzle"], "collider": "sphere"
+    },
+    "shadow": {
+      "name": "Shadow", "file": "kitten_shadow.glb", "root": "kitten_shadow", "power": "Yarn Explosion",
+      "budget": { "minTriangles": 800, "maxTriangles": 2500 },
+      "animatedScaleRange": [0.71, 1.25],
+      "bones": ["root", "body", "head", "ear_l", "ear_r", "tail_1", "tail_2", "paw_fl", "paw_fr", "paw_bl", "paw_br"],
+      "clips": ["idle", "aim", "stretch_pull", "launch", "fly", "power_burst", "hit", "celebrate"],
+      "palette": { "fur": "#39364C", "markings": "#595580", "muzzle": "#817998", "accent": "#C5A771", "eyes": "#FFC649" },
+      "pivot": "Ground contact at rest", "sockets": ["socket_muzzle"], "collider": "sphere"
+    },
+    "scoutMouse": {
+      "name": "Scout Mouse", "file": "mouse_scout.glb", "root": "mouse_scout",
+      "budget": { "minTriangles": 800, "maxTriangles": 2500 },
+      "bones": ["root", "body", "head", "ear_l", "ear_r", "nose", "tail_1", "tail_2", "arm_l", "arm_r", "foot_l", "foot_r"],
+      "clips": ["idle_nervous", "taunt", "panic", "hit", "defeat"],
+      "palette": { "fur": "#A99B9D", "ears": "#DB9BA6", "belly": "#E2CFCC", "accent": "#607D69" },
+      "pivot": "Ground contact at rest", "sockets": [], "collider": "capsule"
+    },
+    "guardMouse": {
+      "name": "Guard Mouse", "file": "mouse_guard.glb", "root": "mouse_guard",
+      "budget": { "minTriangles": 800, "maxTriangles": 2500 },
+      "bones": ["root", "body", "head", "ear_l", "ear_r", "nose", "tail_1", "tail_2", "arm_l", "arm_r", "foot_l", "foot_r"],
+      "clips": ["idle_nervous", "taunt", "panic", "hit", "defeat"],
+      "palette": { "fur": "#858396", "ears": "#C796A2", "belly": "#C1B5BE", "accent": "#9AAEC2" },
+      "pivot": "Ground contact at rest", "sockets": [], "collider": "capsule"
+    },
+    "kingMouse": {
+      "name": "King Mouse", "file": "mouse_king.glb", "root": "mouse_king",
+      "budget": { "minTriangles": 800, "maxTriangles": 2500 },
+      "bones": ["root", "body", "head", "ear_l", "ear_r", "nose", "tail_1", "tail_2", "arm_l", "arm_r", "foot_l", "foot_r", "cape"],
+      "clips": ["idle_nervous", "taunt", "panic", "hit", "defeat", "king_attack"],
+      "palette": { "fur": "#777386", "ears": "#C798A7", "belly": "#CBB4C3", "accent": "#D8A65A", "cape": "#805276" },
+      "pivot": "Ground contact at rest", "sockets": [], "collider": "capsule"
+    },
+    "slingshot": {
+      "name": "Slingshot", "file": "slingshot.glb", "root": "slingshot",
+      "budget": { "minTriangles": 600, "maxTriangles": 1500 },
+      "bones": ["root", "arm_l", "arm_r", "pouch"],
+      "clips": ["idle", "pull", "release", "recoil"],
+      "palette": { "wood": "#9F633F", "edge": "#CF9663", "wrap": "#42776D", "band": "#70464B" },
+      "pivot": "Center of the base", "sockets": ["socket_band_left", "socket_band_right", "socket_pouch"], "collider": "compound primitives"
+    },
+    "chromaYarn": {
+      "name": "Chroma Yarn", "file": "chroma_yarn.glb", "root": "chroma_yarn",
+      "budget": { "minTriangles": 80, "maxTriangles": 400 },
+      "bones": ["root", "ball", "loop_a", "loop_b"],
+      "clips": ["idle"],
+      "palette": { "magenta": "#FA37AF", "cyan": "#23DEF4", "yellow": "#FFE234" },
+      "pivot": "Ground contact at rest", "sockets": [], "collider": "sphere trigger"
+    },
+    "openWorldProps": {
+      "name": "Open-World Props", "file": "env_props.glb", "root": "env_props",
+      "budget": { "minTrianglesPerMesh": 80, "maxTrianglesPerMesh": 400 },
+      "meshes": ["prop_tree_round", "prop_tree_pine", "prop_fence", "prop_bush", "prop_rock", "prop_flower"],
+      "clips": [],
+      "palette": { "sage": "#83AC78", "leaves": "#65936F", "mint": "#A6C38A", "bark": "#967762", "tan": "#C6AF8E", "stone": "#A5A5AC", "shade": "#827F94", "petals": "#C997A9", "pollen": "#D7B477" },
+      "pivot": "Ground contact for each prop", "sockets": [], "collider": "static primitives for solid props only"
+    }
+  }
+}
