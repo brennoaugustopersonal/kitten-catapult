@@ -90,6 +90,7 @@ export function createTutorial(root: HTMLElement) {
     advance() { learn('next_outpost'); },
     reset() {
       learned = blank();
+      collected = false;
       save();
       render();
     },
