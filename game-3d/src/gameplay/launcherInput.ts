@@ -67,7 +67,10 @@ export function bindLauncherInput(canvas: HTMLCanvasElement, launcher: Awaited<R
       return;
     }
     if (event.code === 'Space') {
-      if (document.activeElement?.matches('button, input, select, textarea, [role="button"]')) return;
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && focused.matches('input, select, textarea')) return;
+      // A HUD button keeping DOM focus must not swallow Space: it belongs to the slingshot.
+      if (focused instanceof HTMLElement) focused.blur();
       event.preventDefault();
       if (!event.repeat && pointer === null) launcher.action();
       return;
